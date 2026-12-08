@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hsbc.demo.module.account.mapper.AccountMapper">
+
+  <resultMap id="AccountResult" type="com.hsbc.demo.module.account.entity.Account">
+    <id property="id" column="id"/>
+    <result property="accountNo" column="account_no"/>
+    <result property="userId" column="user_id"/>
+    <result property="accountType" column="account_type"/>
+    <result property="balance" column="balance"/>
+    <result property="currency" column="currency"/>
+    <result property="status" column="status"/>
+    <result property="createTime" column="create_time"/>
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, account_no, user_id, account_type, balance, currency, status, create_time
+  </sql>
+
+  <select id="selectById" resultMap="AccountResult">
+    SELECT <include refid="Base_Column_List"/> FROM account WHERE id = #{id}
+  </select>
+
+  <select id="selectByAccountNo" resultMap="AccountResult">
+    SELECT <include refid="Base_Column_List"/> FROM account WHERE account_no = #{accountNo}
+  </select>
+
+  <select id="selectByUserId" resultMap="AccountResult">
+    SELECT <include refid="Base_Column_List"/> FROM account WHERE user_id = #{userId} ORDER BY id
+  </select>
+
+  <!-- 行锁读取，供取款/转账/理财购买前校验余额 -->
+  <select id="selectForUpdate" resultMap="AccountResult">
+    SELECT <include refid="Base_Column_List"/> FROM account WHERE id = #{id} FOR UPDATE
+  </select>
+
+  <insert id="insert" parameterType="com.hsbc.demo.module.account.entity.Account"
+          useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO account(account_no, user_id, account_type, balance, currency, status)
+    VALUES (#{accountNo}, #{userId}, #{accountType}, #{balance}, #{currency}, #{status})
+  </insert>
+
+  <!-- 余额原子更新：delta 为正表示入账，为负表示扣账 -->
+  <update id="updateBalance">
+    UPDATE account SET balance = balance + #{delta}
+    WHERE id = #{id} AND status = 'ACTIVE'
+  </update>
+
+  <update id="updateStatus">
+    UPDATE account SET status = #{status} WHERE id = #{id}
+  </update>
+</mapper>

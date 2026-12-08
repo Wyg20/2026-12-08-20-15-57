@@ -1,0 +1,30 @@
+:root {
+  /* 品牌主色 */
+  --hsbc-red: #db0011;
+  --hsbc-red-dark: #b0000d;
+  --hsbc-red-light: #fff1f2;
+
+  /* 中性色 */
+  --hsbc-dark: #333333;
+  --hsbc-gray-1: #5f6368;
+  --hsbc-gray-2: #8a9099;
+  --hsbc-gray-3: #d8dce1;
+  --hsbc-gray-4: #f4f5f7;
+  --hsbc-white: #ffffff;
+
+  /* 账务配色（中国习惯：收入红、支出绿） */
+  --money-in: #d9001b;
+  --money-out: #009944;
+
+  /* 状态色 */
+  --status-warning: #e6a23c;
+  --status-success: #009944;
+  --status-info: #409eff;
+
+  /* 布局 */
+  --layout-header-height: 60px;
+  --layout-sidebar-width: 210px;
+  --card-radius: 10px;
+  --card-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  --card-shadow-hover: 0 6px 20px rgba(0, 0, 0, 0.1);
+}

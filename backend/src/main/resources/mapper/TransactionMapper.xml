@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hsbc.demo.module.transaction.mapper.TransactionMapper">
+
+  <resultMap id="TransactionResult" type="com.hsbc.demo.module.transaction.entity.TransactionRecord">
+    <id property="id" column="id"/>
+    <result property="txNo" column="tx_no"/>
+    <result property="accountId" column="account_id"/>
+    <result property="counterpartyAccount" column="counterparty_account"/>
+    <result property="type" column="type"/>
+    <result property="amount" column="amount"/>
+    <result property="balanceAfter" column="balance_after"/>
+    <result property="direction" column="direction"/>
+    <result property="remark" column="remark"/>
+    <result property="createTime" column="create_time"/>
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, tx_no, account_id, counterparty_account, type, amount, balance_after, direction, remark, create_time
+  </sql>
+
+  <!-- 动态筛选条件：账户 / 起止时间 / 交易类型 -->
+  <sql id="Filter_Conditions">
+    <if test="accountId != null">AND account_id = #{accountId}</if>
+    <if test="startDate != null">AND create_time &gt;= #{startDate}</if>
+    <if test="endDate != null">AND create_time &lt;= #{endDate}</if>
+    <if test="type != null and type != ''">AND type = #{type}</if>
+  </sql>
+
+  <insert id="insert" parameterType="com.hsbc.demo.module.transaction.entity.TransactionRecord"
+          useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO transaction_record(tx_no, account_id, counterparty_account, type, amount,
+                                   balance_after, direction, remark, create_time)
+    VALUES (#{txNo}, #{accountId}, #{counterpartyAccount}, #{type}, #{amount},
+            #{balanceAfter}, #{direction}, #{remark}, #{createTime})
+  </insert>
+
+  <select id="selectByCondition" resultMap="TransactionResult">
+    SELECT <include refid="Base_Column_List"/>
+    FROM transaction_record
+    WHERE 1 = 1
+    <include refid="Filter_Conditions"/>
+    ORDER BY create_time DESC, id DESC
+    LIMIT #{offset}, #{size}
+  </select>
+
+  <select id="countByCondition" resultType="long">
+    SELECT COUNT(*) FROM transaction_record WHERE 1 = 1
+    <include refid="Filter_Conditions"/>
+  </select>
+
+  <select id="selectByAccountAndMonth" resultMap="TransactionResult">
+    SELECT <include refid="Base_Column_List"/>
+    FROM transaction_record
+    WHERE account_id = #{accountId}
+      AND create_time &gt;= #{start}
+      AND create_time &lt; #{end}
+    ORDER BY create_time ASC, id ASC
+  </select>
+</mapper>

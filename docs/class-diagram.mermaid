@@ -1,0 +1,144 @@
+classDiagram
+    class Result~T~ {
+        +int code
+        +String message
+        +T data
+        +static success(T data) Result
+        +static error(int code, String msg) Result
+    }
+    class BusinessException {
+        +int code
+        +String message
+    }
+    class SysUser {
+        +Long id
+        +String username
+        +String passwordHash
+        +String realName
+        +String roleCode
+        +String kycStatus
+        +String status
+    }
+    class SysRole {
+        +String roleCode
+        +String roleName
+        +String description
+    }
+    class Account {
+        +Long id
+        +String accountNo
+        +Long userId
+        +String accountType
+        +BigDecimal balance
+        +String status
+    }
+    class BankCard {
+        +Long id
+        +String cardNo
+        +Long accountId
+        +Long userId
+        +String cardType
+        +String status
+        +maskedCardNo() String
+    }
+    class TransactionRecord {
+        +Long id
+        +String txNo
+        +Long accountId
+        +String type
+        +BigDecimal amount
+        +BigDecimal balanceAfter
+        +String direction
+    }
+    class Loan {
+        +Long id
+        +String loanNo
+        +Long userId
+        +Long loanAccountId
+        +BigDecimal amount
+        +int termMonths
+        +String status
+    }
+    class RepaymentSchedule {
+        +Long id
+        +Long loanId
+        +int termIndex
+        +BigDecimal principal
+        +BigDecimal interest
+        +BigDecimal remainingPrincipal
+    }
+    class WealthProduct {
+        +Long id
+        +String name
+        +BigDecimal annualRate
+        +BigDecimal minAmount
+    }
+    class WealthHolding {
+        +Long id
+        +Long userId
+        +Long productId
+        +BigDecimal amount
+    }
+    class CallbackTicket {
+        +Long id
+        +String phone
+        +String subject
+        +String status
+    }
+    class JwtTokenProvider {
+        +String createToken(UserPrincipal p)
+        +boolean validate(String token)
+        +UserPrincipal parse(String token)
+    }
+    class UserService {
+        +login(LoginRequest) LoginVO
+        +register(RegisterRequest) Long
+        +kyc(Long userId, KycRequest) void
+    }
+    class AccountService {
+        +openAccount(Long userId) AccountVO
+        +deposit(DepositRequest) AccountVO
+        +withdraw(WithdrawRequest) AccountVO
+        +transfer(TransferRequest) void
+    }
+    class TransactionService {
+        +query(TransactionQueryRequest) PageResult
+        +record(TransactionRecord) void
+    }
+    class LoanService {
+        +apply(Long userId, LoanApplyRequest) LoanVO
+        +approve(Long id, boolean ok) void
+        +buildSchedule(Loan) List
+    }
+    class WealthService {
+        +purchase(Long userId, PurchaseRequest) void
+    }
+    class UserController
+    class AccountController
+    class TransactionController
+    class LoanController
+    class WealthController
+
+    SysUser "1" --> "1" SysRole : roleCode
+    SysUser "1" --> "*" Account : owns
+    SysUser "1" --> "*" BankCard : holds
+    SysUser "1" --> "*" Loan : applies
+    SysUser "1" --> "*" WealthHolding : holds
+    Account "1" --> "1" BankCard : binds
+    Account "1" --> "*" TransactionRecord : has
+    Loan "1" --> "*" RepaymentSchedule : generates
+    WealthProduct "1" --> "*" WealthHolding : purchasedAs
+    JwtTokenProvider ..> UserPrincipal : produces
+    UserController --> UserService
+    AccountController --> AccountService
+    TransactionController --> TransactionService
+    LoanController --> LoanService
+    WealthController --> WealthService
+    UserService ..> SysUser
+    AccountService ..> Account
+    AccountService ..> TransactionService : records via
+    LoanService ..> Loan
+    LoanService ..> Account : disburses to
+    WealthService ..> WealthHolding
+    WealthService ..> Account : debits via
+    UserService ..> BusinessException : throws
