@@ -1,6 +1,6 @@
 -- 汇丰风格银行演示系统 — 建库建表脚本
 -- 字符集统一 utf8mb4，引擎 InnoDB，金额 DECIMAL(18,2)
-CREATE DATABASE IF NOT EXISTS hsbc_demo
+CREATE DATABAS  E IF NOT EXISTS hsbc_demo
   DEFAULT CHARACTER SET utf8mb4
   DEFAULT COLLATE utf8mb4_unicode_ci;
 USE hsbc_demo;
